@@ -1,0 +1,13 @@
+.env
+muse-link.env
+proxy.env
+credentials.txt
+nats.conf
+spool/
+venv/
+__pycache__/
+*.jsonl
+heartbeat*
+*.pid
+*.log
+.vault*

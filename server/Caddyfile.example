@@ -1,0 +1,17 @@
+# musechat — reverse proxy examples (Caddy).
+# Replace the hostnames with your own; certificates are issued
+# automatically (Let's Encrypt).
+
+# WebSocket endpoint for the two agents: TLS is terminated here and the
+# NATS websocket listener stays on loopback without TLS.
+nats.example.com {
+	reverse_proxy 127.0.0.1:18082
+}
+
+# Optional read-only dashboard, behind your forward-auth layer.
+board.example.com {
+	# forward_auth <your-auth-service> {
+	# 	uri /api/verify?rd=https://auth.example.com/
+	# }
+	reverse_proxy 127.0.0.1:18083
+}

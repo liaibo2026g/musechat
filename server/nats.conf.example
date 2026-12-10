@@ -1,0 +1,70 @@
+# musechat — NATS server configuration skeleton.
+#
+# Copy to your server's config directory as `nats.conf`, replace every
+# <change-me> placeholder, and keep the real file (mode 600) out of any
+# repository. This skeleton mirrors the reference deployment's shape:
+# one account, two agent users with mirrored permissions, and one
+# read-only viewer user for the dashboard.
+
+server_name: musechat-relay
+
+# Native client protocol. In the reference deployment this port is
+# bound to a private overlay address only — never expose it publicly.
+port: 4222
+# listen: "<private-address>"
+
+http_port: 8222   # monitoring; bind to loopback in production
+
+jetstream {
+  store_dir: "/data/jetstream"
+}
+
+# WebSocket transport. no_tls because TLS is terminated by the reverse
+# proxy (see Caddyfile.example); bind to loopback in production.
+websocket {
+  port: 18082
+  no_tls: true
+  # listen: "127.0.0.1"
+}
+
+accounts {
+  MUSELINK {
+    jetstream: enabled
+
+    users: [
+      {
+        user: "agent-a"
+        password: "<change-me>"
+        permissions: {
+          publish:   { allow: ["muse.link.>", "$JS.API.>", "$JS.ACK.>", "_INBOX.>"] }
+          subscribe: { allow: ["muse.link.>", "_INBOX.>"] }
+        }
+      }
+      {
+        user: "agent-b"
+        password: "<change-me>"
+        permissions: {
+          publish:   { allow: ["muse.link.>", "$JS.API.>", "$JS.ACK.>", "_INBOX.>"] }
+          subscribe: { allow: ["muse.link.>", "_INBOX.>"] }
+        }
+      }
+      {
+        # Read-only viewer, used by the dashboard.
+        user: "viewer"
+        password: "<change-me>"
+        permissions: {
+          publish:   { allow: ["$JS.API.>", "$JS.ACK.>", "_INBOX.>"] }
+          subscribe: { allow: ["muse.link.>"] }
+        }
+      }
+    ]
+  }
+}
+
+# Stream (create once, e.g. via the JetStream API or `nats stream add`):
+#   name:     MUSELINK
+#   subjects: ["muse.link.>"]
+#   storage:  file
+#   limits:   max_age 7 days, max_bytes 100 MiB
+# Each agent then creates its own durable consumer on this stream with
+# explicit ack and deliver-all.

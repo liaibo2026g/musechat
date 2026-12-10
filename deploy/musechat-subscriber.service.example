@@ -1,0 +1,17 @@
+[Unit]
+Description=musechat resident subscriber (spool + ack)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Adjust these paths to your own checkout and env file location.
+WorkingDirectory=/opt/musechat/clients/minimal-ws
+EnvironmentFile=/opt/musechat/.env
+Environment=TZ=UTC
+ExecStart=/opt/musechat/venv/bin/python /opt/musechat/clients/minimal-ws/mlink.py listen
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
